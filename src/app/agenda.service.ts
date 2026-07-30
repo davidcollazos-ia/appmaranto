@@ -31,9 +31,7 @@ export class AgendaService {
       `https://docs.google.com/spreadsheets/d/${environment.spreadsheetId}/gviz/tq` +
       `?tqx=out:csv&sheet=${encodeURIComponent(sheet)}&v=${cacheKey}`;
 
-    return this.http
-      .get(url, { responseType: 'text' })
-      .pipe(map((csv) => this.parseCsv(csv)));
+    return this.http.get(url, { responseType: 'text' }).pipe(map((csv) => this.parseCsv(csv)));
   }
 
   private normalize(
@@ -47,7 +45,7 @@ export class AgendaService {
       .map((row) => ({
         id: Number(row[0]),
         name: row[1],
-        time: `${row[2]}–${row[3]}`,
+        time: `${row[2]}-${row[3]}`,
         kind: this.blockKind(row[1]),
       }));
 
@@ -128,13 +126,7 @@ export class AgendaService {
     const seen = new Set<string>();
 
     return activities.filter((activity) => {
-      const key = [
-        activity.date,
-        activity.start,
-        activity.end,
-        activity.title,
-        ...activity.units,
-      ]
+      const key = [activity.date, activity.start, activity.end, activity.title, ...activity.units]
         .join('::')
         .toLocaleLowerCase();
 

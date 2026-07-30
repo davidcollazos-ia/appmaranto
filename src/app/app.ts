@@ -25,17 +25,17 @@ export class App implements OnInit, OnDestroy {
   protected readonly lastUpdate = signal<string | null>(null);
 
   protected readonly blocks = signal<Block[]>([
-    { id: 1, name: 'Desayuno y aseo', time: '08:00–09:30', kind: 'meal' },
-    { id: 2, name: 'Mañana 1', time: '09:30–11:15' },
-    { id: 3, name: 'Almuerzo', time: '11:15–11:45', kind: 'break' },
-    { id: 4, name: 'Mañana 2', time: '11:45–13:30' },
-    { id: 5, name: 'Comida', time: '13:30–15:00', kind: 'meal' },
-    { id: 6, name: 'Tiempo libre', time: '15:00–16:30', kind: 'break' },
-    { id: 7, name: 'Tarde 1', time: '16:30–18:00' },
-    { id: 8, name: 'Merienda', time: '18:00–18:30', kind: 'meal' },
-    { id: 9, name: 'Tarde 2', time: '18:30–20:30' },
-    { id: 10, name: 'Cena', time: '20:30–22:00', kind: 'meal' },
-    { id: 11, name: 'Actividad nocturna', time: '22:00–23:30' },
+    { id: 1, name: 'Desayuno y aseo', time: '08:00-09:30', kind: 'meal' },
+    { id: 2, name: 'Mañana 1', time: '09:30-11:15' },
+    { id: 3, name: 'Almuerzo', time: '11:15-11:45', kind: 'break' },
+    { id: 4, name: 'Mañana 2', time: '11:45-13:30' },
+    { id: 5, name: 'Comida', time: '13:30-15:00', kind: 'meal' },
+    { id: 6, name: 'Tiempo libre', time: '15:00-16:30', kind: 'break' },
+    { id: 7, name: 'Tarde 1', time: '16:30-18:00' },
+    { id: 8, name: 'Merienda', time: '18:00-18:30', kind: 'meal' },
+    { id: 9, name: 'Tarde 2', time: '18:30-20:30' },
+    { id: 10, name: 'Cena', time: '20:30-22:00', kind: 'meal' },
+    { id: 11, name: 'Actividad nocturna', time: '22:00-23:30' },
   ]);
 
   protected readonly activities = signal<Activity[]>([
@@ -90,6 +90,7 @@ export class App implements OnInit, OnDestroy {
     if (!silent) {
       this.dataStatus.set('loading');
     }
+
     this.agendaService.load().subscribe((agenda) => {
       if (!agenda) {
         this.dataStatus.set('offline');
@@ -129,7 +130,7 @@ export class App implements OnInit, OnDestroy {
   }
 
   protected unitClass(unit: Unit): string {
-    return unit.toLowerCase().replace('ó', 'o').replace(' ', '-');
+    return unit.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(' ', '-');
   }
 
   protected activitiesForMobile(): Activity[] {
@@ -142,14 +143,14 @@ export class App implements OnInit, OnDestroy {
   protected blockLabel(activity: Activity): string {
     const start = this.blocks().find((block) => block.id === activity.start)?.name;
     const end = this.blocks().find((block) => block.id === activity.end)?.name;
-    return activity.start === activity.end ? `${start}` : `${start} → ${end}`;
+    return activity.start === activity.end ? `${start}` : `${start} -> ${end}`;
   }
 
   protected selectedDayLabel(): CampDay {
     return this.days()[this.selectedDay()] ?? {
       iso: '',
       weekday: 'Sin actividades',
-      day: '—',
+      day: '-',
       month: '',
     };
   }
