@@ -15,10 +15,9 @@ export class AgendaService {
     return forkJoin({
       agenda: this.loadSheet('AGENDA', cacheKey),
       blocks: this.loadSheet('BLOQUES', cacheKey),
-      responses: this.loadSheet('Respuestas de formulario 1', cacheKey),
     }).pipe(
       timeout(10_000),
-      map(({ agenda, blocks, responses }) => this.normalize(agenda, blocks, responses)),
+      map(({ agenda, blocks }) => this.normalize(agenda, blocks)),
       catchError((error) => {
         console.warn('No se pudo actualizar la agenda desde Google Sheets.', error);
         return of(null);
@@ -37,7 +36,6 @@ export class AgendaService {
   private normalize(
     agendaRows: string[][],
     blockRows: string[][],
-    responseRows: string[][],
   ): CampAgenda {
     const blocks: Block[] = blockRows
       .slice(3)
@@ -68,32 +66,10 @@ export class AgendaService {
         ),
       );
 
-    const formActivities = responseRows
-      .slice(1)
-      .filter((row) => row[1] && row[4])
-      .map((row) => {
-        const selectedUnits = (row[5] ?? '')
-          .split(',')
-          .map((unit) => unit.trim())
-          .filter(Boolean);
-
-        return this.toActivity(
-          row[1],
-          row[2],
-          row[3] || row[2],
-          row[4],
-          this.units.filter((unit) => selectedUnits.includes(unit)),
-          row[6],
-          row[7],
-          row[11],
-          blockIndex,
-        );
-      });
-
     return {
       updatedAt: new Date().toISOString(),
       blocks,
-      activities: this.uniqueActivities([...agendaActivities, ...formActivities]),
+      activities: agendaActivities,
     };
   }
 
@@ -120,23 +96,6 @@ export class AgendaService {
       detail,
       status: (status || 'Planificada') as Activity['status'],
     };
-  }
-
-  private uniqueActivities(activities: Activity[]): Activity[] {
-    const seen = new Set<string>();
-
-    return activities.filter((activity) => {
-      const key = [activity.date, activity.start, activity.end, activity.title, ...activity.units]
-        .join('::')
-        .toLocaleLowerCase();
-
-      if (seen.has(key)) {
-        return false;
-      }
-
-      seen.add(key);
-      return true;
-    });
   }
 
   private parseCsv(csv: string): string[][] {
