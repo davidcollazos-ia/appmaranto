@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Activity, Block, Unit } from './agenda.models';
 import { AgendaService } from './agenda.service';
 
@@ -77,7 +77,7 @@ export class App implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.refreshAgenda();
-    this.refreshTimer = setInterval(() => this.refreshAgenda(true), 60_000);
+    this.refreshTimer = setInterval(() => this.refreshAgenda({ silent: true, preserveSelection: true }), 60_000);
   }
 
   ngOnDestroy(): void {
@@ -86,7 +86,22 @@ export class App implements OnInit, OnDestroy {
     }
   }
 
-  protected refreshAgenda(silent = false): void {
+  @HostListener('window:focus')
+  protected onWindowFocus(): void {
+    this.refreshAgenda({ silent: true, preserveSelection: true });
+  }
+
+  @HostListener('document:visibilitychange')
+  protected onVisibilityChange(): void {
+    if (document.visibilityState === 'visible') {
+      this.refreshAgenda({ silent: true, preserveSelection: true });
+    }
+  }
+
+  protected refreshAgenda(options: { silent?: boolean; preserveSelection?: boolean } = {}): void {
+    const silent = options.silent ?? false;
+    const preserveSelection = options.preserveSelection ?? false;
+
     if (!silent) {
       this.dataStatus.set('loading');
     }
@@ -99,7 +114,9 @@ export class App implements OnInit, OnDestroy {
 
       this.blocks.set(agenda.blocks);
       this.activities.set(agenda.activities.filter((activity) => activity.status !== 'Cancelada'));
-      this.selectedDay.set(0);
+      if (!preserveSelection) {
+        this.selectedDay.set(0);
+      }
       this.lastUpdate.set(agenda.updatedAt);
       this.dataStatus.set('live');
     });
@@ -107,10 +124,12 @@ export class App implements OnInit, OnDestroy {
 
   protected setUnit(unit: Unit | 'Todas'): void {
     this.selectedUnit.set(unit);
+    this.refreshAgenda({ silent: true, preserveSelection: true });
   }
 
   protected setDay(index: number): void {
     this.selectedDay.set(index);
+    this.refreshAgenda({ silent: true, preserveSelection: true });
   }
 
   protected activityFor(blockId: number, unit: Unit): Activity | undefined {
