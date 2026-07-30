@@ -22,9 +22,7 @@
       <div>
         <p class="eyebrow">Campamento · Agosto 2026</p>
         <h1>Así será nuestro día</h1>
-        <p class="intro">
-          Consulta cada bloque de la jornada y filtra las actividades por unidad.
-        </p>
+        <p class="intro">Consulta cada bloque de la jornada y filtra las actividades por unidad.</p>
       </div>
       <div class="weather" aria-label="Tiempo previsto">
         <span class="weather-icon">☀</span>
@@ -63,11 +61,7 @@
       <div>
         <p class="label">Mostrar unidad</p>
         <div class="unit-filters">
-          <button
-            type="button"
-            [class.selected]="selectedUnit() === 'Todas'"
-            (click)="setUnit('Todas')"
-          >
+          <button type="button" [class.selected]="selectedUnit() === 'Todas'" (click)="setUnit('Todas')">
             Todas
           </button>
           @for (unit of units; track unit) {
@@ -90,10 +84,7 @@
     </section>
 
     <section class="schedule-panel desktop-schedule" aria-label="Agenda por bloques">
-      <div
-        class="schedule-grid"
-        [style.--unit-count]="visibleUnits().length"
-      >
+      <div class="schedule-grid" [style.--unit-count]="visibleUnits().length">
         <div class="corner">
           <span>Horario</span>
           <strong>Bloques</strong>
@@ -117,11 +108,11 @@
           @for (unit of visibleUnits(); track unit) {
             <div
               class="activity-cell"
-              [class.has-activity]="activityFor(block.id, unit)"
-              [class.continuation]="activityFor(block.id, unit) && !startsAt(block.id, unit)"
+              [class.has-activity]="activitiesForBlock(block.id, unit).length > 0"
+              [class.continuation]="activitiesForBlock(block.id, unit).length > 0 && !startsAt(block.id, unit)"
             >
-              @if (activityFor(block.id, unit); as activity) {
-                @if (startsAt(block.id, unit)) {
+              @if (startsAtMultiple(block.id, unit).length > 0) {
+                @for (activity of startsAtMultiple(block.id, unit); track activity.id) {
                   <article
                     class="activity-card"
                     [class.planned]="activity.status === 'Planificada'"
@@ -136,9 +127,9 @@
                     <h2>{{ activity.title }}</h2>
                     <p>{{ activity.place }}</p>
                   </article>
-                } @else {
-                  <span class="continues">Continúa</span>
                 }
+              } @else if (activityFor(block.id, unit)) {
+                <span class="continues">Continúa</span>
               } @else if (block.kind) {
                 <span class="common-time">{{ block.name }}</span>
               }
@@ -154,7 +145,7 @@
         <strong>{{ selectedDayLabel().day }} {{ selectedDayLabel().month }}</strong>
       </div>
 
-      @for (activity of activitiesForMobile(); track activity.date + '-' + activity.start + '-' + activity.end + '-' + activity.title + '-' + activity.place + '-' + activity.status; let index = $index) {
+      @for (activity of activitiesForMobile(); track activity.id) {
         <article class="mobile-card">
           <div class="mobile-card-time">
             <span>{{ activity.start }}</span>
@@ -168,7 +159,7 @@
             <h2>{{ activity.title }}</h2>
             <p>{{ activity.detail }}</p>
             <div class="mobile-card-footer">
-              <span>⌖ {{ activity.place }}</span>
+              <span>⛶ {{ activity.place }}</span>
               <div class="mini-units">
                 @for (unit of activity.units; track unit) {
                   <i [class]="unitClass(unit)" [attr.title]="unit"></i>

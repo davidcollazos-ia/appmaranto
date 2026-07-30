@@ -52,8 +52,9 @@ export class AgendaService {
     const agendaActivities = agendaRows
       .slice(3)
       .filter((row) => row[0] && row[3])
-      .map((row) =>
+      .map((row, index) =>
         this.toActivity(
+          `agenda-${index}-${row[0]}-${row[2]}-${row[3]}`,
           row[0],
           row[1],
           row[2],
@@ -74,6 +75,7 @@ export class AgendaService {
   }
 
   private toActivity(
+    id: string,
     date: string,
     startBlock: string,
     endBlock: string,
@@ -87,6 +89,7 @@ export class AgendaService {
     const start = blockIndex.get(startBlock) ?? 1;
 
     return {
+      id,
       title,
       date: this.toIsoDate(date),
       start,

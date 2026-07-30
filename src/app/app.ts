@@ -138,15 +138,23 @@ export class App implements OnInit, OnDestroy {
     this.refreshAgenda({ silent: true, preserveSelection: true });
   }
 
-  protected activityFor(blockId: number, unit: Unit): Activity | undefined {
-    return this.currentActivities().find(
+  protected activitiesForBlock(blockId: number, unit: Unit): Activity[] {
+    return this.currentActivities().filter(
       (activity) =>
         activity.units.includes(unit) && activity.start <= blockId && activity.end >= blockId,
     );
   }
 
+  protected activityFor(blockId: number, unit: Unit): Activity | undefined {
+    return this.activitiesForBlock(blockId, unit)[0];
+  }
+
   protected startsAt(blockId: number, unit: Unit): boolean {
     return this.activityFor(blockId, unit)?.start === blockId;
+  }
+
+  protected startsAtMultiple(blockId: number, unit: Unit): Activity[] {
+    return this.activitiesForBlock(blockId, unit).filter((activity) => activity.start === blockId);
   }
 
   protected blockSpan(activity: Activity): string {
