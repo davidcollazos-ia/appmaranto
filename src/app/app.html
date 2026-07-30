@@ -154,7 +154,7 @@
         <strong>{{ selectedDayLabel().day }} {{ selectedDayLabel().month }}</strong>
       </div>
 
-      @for (activity of activitiesForMobile(); track activity.title) {
+      @for (activity of activitiesForMobile(); track activity.date + '-' + activity.start + '-' + activity.end + '-' + activity.title + '-' + activity.place + '-' + activity.status; let index = $index) {
         <article class="mobile-card">
           <div class="mobile-card-time">
             <span>{{ activity.start }}</span>
