@@ -66,6 +66,8 @@ export class App implements OnInit, OnDestroy {
     return uniqueDates.map((iso) => this.dayFromIso(iso));
   });
 
+  protected readonly selectedDayIso = computed(() => this.days()[this.selectedDay()]?.iso ?? null);
+
   protected readonly visibleUnits = computed(() =>
     this.selectedUnit() === 'Todas' ? this.units : [this.selectedUnit() as Unit],
   );
@@ -101,6 +103,7 @@ export class App implements OnInit, OnDestroy {
   protected refreshAgenda(options: { silent?: boolean; preserveSelection?: boolean } = {}): void {
     const silent = options.silent ?? false;
     const preserveSelection = options.preserveSelection ?? false;
+    const currentSelectedIso = this.selectedDayIso();
 
     if (!silent) {
       this.dataStatus.set('loading');
@@ -115,7 +118,10 @@ export class App implements OnInit, OnDestroy {
       this.blocks.set(agenda.blocks);
       this.activities.set(agenda.activities.filter((activity) => activity.status !== 'Cancelada'));
       if (!preserveSelection) {
-        this.selectedDay.set(0);
+        const nextDayIndex = currentSelectedIso
+          ? this.days().findIndex((day) => day.iso === currentSelectedIso)
+          : 0;
+        this.selectedDay.set(nextDayIndex >= 0 ? nextDayIndex : 0);
       }
       this.lastUpdate.set(agenda.updatedAt);
       this.dataStatus.set('live');
