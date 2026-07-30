@@ -4,9 +4,9 @@ Aplicación web progresiva y responsive para consultar la agenda de un
 campamento scout. Presenta las actividades por día, bloque horario y unidad:
 Manada, Sección Scout, Escultas y Rovers.
 
-La agenda se obtiene de una hoja de Google Sheets mediante una aplicación web
-de Google Apps Script. El acceso requiere una cuenta de Google autorizada en la
-hoja de cálculo.
+La agenda se obtiene directamente de una hoja pública de Google Sheets. La
+aplicación combina las actividades de la pestaña `AGENDA` con las nuevas
+respuestas del formulario y se actualiza automáticamente cada minuto.
 
 ## Desarrollo local
 

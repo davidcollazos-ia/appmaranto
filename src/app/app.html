@@ -40,9 +40,6 @@
         <span>Agenda sincronizada con Google Sheets</span>
       } @else {
         <span>Mostrando la última agenda disponible</span>
-        <a [href]="authorizationUrl" target="_blank" rel="noopener">
-          Autorizar con Google
-        </a>
         <button type="button" (click)="refreshAgenda()">Reintentar</button>
       }
     </div>

@@ -1,7 +1,6 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Activity, Block, Unit } from './agenda.models';
 import { AgendaService } from './agenda.service';
-import { environment } from '../environments/environment';
 
 interface CampDay {
   iso: string;
@@ -15,15 +14,15 @@ interface CampDay {
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
   private readonly agendaService = inject(AgendaService);
+  private refreshTimer?: ReturnType<typeof setInterval>;
 
   protected readonly units: Unit[] = ['Manada', 'Sección Scout', 'Escultas', 'Rovers'];
   protected readonly selectedUnit = signal<Unit | 'Todas'>('Todas');
   protected readonly selectedDay = signal(0);
   protected readonly dataStatus = signal<'loading' | 'live' | 'offline'>('loading');
   protected readonly lastUpdate = signal<string | null>(null);
-  protected readonly authorizationUrl = environment.agendaApiUrl;
 
   protected readonly blocks = signal<Block[]>([
     { id: 1, name: 'Desayuno y aseo', time: '08:00–09:30', kind: 'meal' },
@@ -78,10 +77,19 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     this.refreshAgenda();
+    this.refreshTimer = setInterval(() => this.refreshAgenda(true), 60_000);
   }
 
-  protected refreshAgenda(): void {
-    this.dataStatus.set('loading');
+  ngOnDestroy(): void {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+    }
+  }
+
+  protected refreshAgenda(silent = false): void {
+    if (!silent) {
+      this.dataStatus.set('loading');
+    }
     this.agendaService.load().subscribe((agenda) => {
       if (!agenda) {
         this.dataStatus.set('offline');
